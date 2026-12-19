@@ -37,64 +37,51 @@ def testo_righe(html):
     soup = BeautifulSoup(html, "html.parser")
     return [t.strip() for t in soup.get_text("\n").split("\n") if t.strip()]
 
-RIGA = re.compile(r"(\d{2})/(\d{2})/(\d{2})\s+(\d{1,2}:\d{2})\s+(\d{6,9})\s+(.+?)\s+(\d{6,9})\s+(.+?)\s+(\d+|-)\s+(\d+|-)$")
+DATA = re.compile(r"(\d{2})/(\d{2})/(\d{2})")
+ORA = re.compile(r"\d{1,2}:\d{2}")
+PUNTI = re.compile(r"\d+|-")
+NUM = re.compile(r"-?\d+")
 
-def leggi(html):
-    pezzi = testo_righe(html)
-    piatto = " ".join(pezzi)
-    partite, fase, g = [], "", 0
-    # le partite: unisco i pezzi a gruppi partendo da ogni data
-    tokens = pezzi
-    i = 0
-    while i < len(tokens):
-        t = tokens[i]
-        m_f = re.fullmatch(r"(Andata|Ritorno)", t, re.I)
-        if m_f:
-            fase = m_f.group(1).capitalize()
-        m_g = re.fullmatch(r"(?:Giornata\s*)?(\d{1,2})\s*(?:ª|°)?\s*(?:Giornata)?", t, re.I)
-        if m_g and re.search(r"giornata", t, re.I):
-            g = int(m_g.group(1))
-        if re.fullmatch(r"\d{2}/\d{2}/\d{2}", t) or re.match(r"\d{2}/\d{2}/\d{2}\s+\d{1,2}:\d{2}", t):
-            blocco = " ".join(tokens[i:i + 10])
-            m = RIGA.match(blocco.split(" | ")[0])
-            if not m:
-                # prova a chiudere il blocco alla prima coppia di punteggi
-                m = re.match(r"(\d{2})/(\d{2})/(\d{2})\s+(\d{1,2}:\d{2})\s+(\d{6,9})\s+(.+?)\s+(\d{6,9})\s+(.+?)\s+(\d+|-)\s+(\d+|-)(?:\s|$)", blocco)
-            if m:
-                gg, mm, aa, ora, _, casa, _, osp, pc, po = m.groups()
-                partite.append({
-                    "fase": fase or "Andata", "g": g, "data": f"20{aa}-{mm}-{gg}", "ora": ora,
-                    "casa": breve(casa), "ospite": breve(osp),
-                    "pc": int(pc) if pc.isdigit() else None, "po": int(po) if po.isdigit() else None,
-                })
+def leggi(t):
+    """Calendario: 'Andata giornata N', poi per ogni gara data, ora, casa, ospite, punti casa, punti ospite."""
+    partite, fase, g, i = [], "", 0, 0
+    fine = t.index("Classifica") if "Classifica" in t else len(t)
+    while i < fine:
+        m = re.fullmatch(r"(Andata|Ritorno)\s+giornata\s+(\d+)", t[i], re.I)
+        if m:
+            fase, g = m.group(1).capitalize(), int(m.group(2)); i += 1; continue
+        d = DATA.fullmatch(t[i])
+        if g and d and i + 3 < fine and ORA.fullmatch(t[i + 1]):
+            gg, mm, aa = d.groups()
+            # i punti possono mancare del tutto (gara non ancora giocata)
+            ha_punti = i + 5 < fine and PUNTI.fullmatch(t[i + 4]) and PUNTI.fullmatch(t[i + 5])
+            pc, po = (t[i + 4], t[i + 5]) if ha_punti else ("-", "-")
+            partite.append({"fase": fase, "g": g, "n": g + (100 if fase == "Ritorno" else 0),
+                            "data": f"20{aa}-{mm}-{gg}", "ora": t[i + 1],
+                            "casa": breve(t[i + 2]), "ospite": breve(t[i + 3]),
+                            "pc": int(pc) if pc.isdigit() else None, "po": int(po) if po.isdigit() else None})
+            i += 6 if ha_punti else 4; continue
         i += 1
-    # numerazione giornate per il selettore: n = 1..10 (andata poi ritorno)
-    for p in partite:
-        p["n"] = p["g"] + (100 if p["fase"] == "Ritorno" else 0)
-    return partite, piatto
+    return partite
 
-def classifica_da(html):
-    """Tabella della classifica: righe con nome squadra seguito da 7 numeri (Pt PG V P PF PS DIFF)."""
-    soup = BeautifulSoup(html, "html.parser")
-    righe = []
-    for tr in soup.find_all("tr"):
-        celle = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
-        celle = [c for c in celle if c]
-        numeri = [c for c in celle if re.fullmatch(r"[-+]?\d+", c)]
-        nomi = [c for c in celle if not re.fullmatch(r"[-+]?\d+", c)]
-        if nomi and len(numeri) >= 7:
-            n = [int(x) for x in numeri[-7:]]
-            righe.append({"squadra": breve(nomi[-1]), "fc": fuori_classifica(nomi[-1]),
-                          "pt": n[0], "g": n[1], "v": n[2], "p": n[3], "pf": n[4], "ps": n[5], "diff": n[6]})
+def classifica_da(t):
+    """Dopo 'Classifica' e le intestazioni fino a 'DIFF': gruppi di 9 (# squadra Pt PG V P PF PS DIFF)."""
+    if "DIFF" not in t:
+        return []
+    i, righe = t.index("DIFF") + 1, []
+    while i + 8 < len(t) and t[i].isdigit() and all(NUM.fullmatch(x) for x in t[i + 2:i + 9]):
+        n = [int(x) for x in t[i + 2:i + 9]]
+        righe.append({"squadra": breve(t[i + 1]), "fc": fuori_classifica(t[i + 1]),
+                      "pt": n[0], "g": n[1], "v": n[2], "p": n[3], "pf": n[4], "ps": n[5], "diff": n[6]})
+        i += 9
     return righe
 
-def campi_da(piatto, squadre):
-    """Campo di casa di ogni squadra (la pagina li elenca per squadra, non per partita)."""
+def campi_da(t):
+    """Squadre iscritte: nome, 'Colori:', colori, 'Giorno e Ora:', giorno, palestra con indirizzo."""
     campi = {}
-    for s in squadre:
-        m = re.search(re.escape(s) + r"[^|]{0,80}?(Pala[^,|]{2,40}|Palestra[^,|]{2,50}|Comunale[^,|]{0,30})\s*,?\s*((?:Via|Viale|Piazza|V\.le)[^,|]{2,50})?", piatto, re.I)
-        if m:
-            campi[s] = ", ".join(x.strip() for x in m.groups() if x)
+    for i, x in enumerate(t):
+        if x == "Giorno e Ora:" and i + 2 < len(t) and i >= 3 and t[i - 2] == "Colori:":
+            campi[breve(t[i - 3])] = re.sub(r"\s+\d{5}\s+", ", ", t[i + 2]).replace('"', "")
     return campi
 
 def main():
@@ -107,11 +94,12 @@ def main():
             json.dump(vecchio, open(USCITA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         return
     html = open(PAGINA, encoding="utf-8").read()
-    partite, piatto = leggi(html)
-    classifica = classifica_da(html)
+    t = testo_righe(html)
+    partite = leggi(t)
+    classifica = classifica_da(t)
     if not partite or not classifica:
         raise SystemExit(f"Pagina non riconosciuta: {len(partite)} partite, {len(classifica)} righe di classifica")
-    campi = campi_da(piatto, sorted({p["casa"] for p in partite}))
+    campi = campi_da(t)
     for p in partite:
         p["campo"] = campi.get(p["casa"], "")
 
