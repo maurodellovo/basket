@@ -158,9 +158,10 @@
    "ora": "16:15",
    "casa": "Campogalliano",
    "ospite": "Finale Emilia",
-   "pc": null,
-   "po": null,
-   "campo": "Comunale Campogalliano Via Mattei 15, CAMPOGALLIANO"
+   "pc": 55,
+   "po": 57,
+   "campo": "Comunale Campogalliano Via Mattei 15, CAMPOGALLIANO",
+   "provv": true
   },
   {
    "fase": "Ritorno",
@@ -263,23 +264,23 @@
    "squadra": "Campogalliano",
    "fc": false,
    "pt": 6,
-   "g": 4,
+   "g": 5,
    "v": 3,
-   "p": 1,
-   "pf": 129,
-   "ps": 95,
-   "diff": 34
+   "p": 2,
+   "pf": 184,
+   "ps": 152,
+   "diff": 32
   },
   {
    "squadra": "Finale Emilia",
    "fc": false,
-   "pt": 4,
-   "g": 4,
-   "v": 2,
+   "pt": 6,
+   "g": 5,
+   "v": 3,
    "p": 2,
-   "pf": 144,
-   "ps": 142,
-   "diff": 2
+   "pf": 201,
+   "ps": 197,
+   "diff": 4
   },
   {
    "squadra": "Soliera",
@@ -304,7 +305,7 @@
    "diff": -60
   }
  ],
- "provvisori": 3,
- "aggiornato": "2026-12-19T19:17",
- "controllato": "2026-12-19T19:17"
+ "provvisori": 4,
+ "aggiornato": "2026-12-19T19:19",
+ "controllato": "2026-12-19T19:19"
 }
