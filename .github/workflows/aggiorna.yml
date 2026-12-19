@@ -1,0 +1,86 @@
+name: Aggiorna basket
+
+on:
+  # Il sito CSI blocca i server di GitHub: la pagina del girone la scarica l'app Automazioni
+  # sul telefono (dati/girone.html) e poi avvia questo workflow.
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "Manda solo una notifica di prova"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/aggiorna.yml"]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: dati
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NOVITA: /tmp/novita.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - if: inputs.prova == true
+        name: Notifica di prova
+        env:
+          PUSH: ${{ secrets.PUSH }}
+          PROVA: "true"
+        run: python scripts/notifica.py
+      - if: inputs.prova != true
+        name: Chiave pubblica delle notifiche
+        env:
+          PUSH: ${{ secrets.PUSH }}
+        run: python scripts/chiave.py
+      - if: inputs.prova != true
+        name: Leggi partite e classifica
+        run: python scripts/basket.py
+      - if: inputs.prova != true
+        name: Salva
+        id: salva
+        run: |
+          git config user.name "aggiornamento-automatico"
+          git config user.email "actions@users.noreply.github.com"
+          for tentativo in 1 2 3; do
+            git add docs/data.json docs/vapid.json 2>/dev/null || git add docs/data.json 2>/dev/null || true
+            if git diff --cached --quiet; then echo "Nessuna modifica"; exit 0; fi
+            git commit -q -m "Basket: dati aggiornati"
+            if git pull --rebase -q && git push -q; then echo "Salvato"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            python scripts/basket.py
+            sleep $((tentativo * 5))
+          done
+          exit 1
+      - if: inputs.prova != true && steps.salva.outcome == 'success' && github.event_name == 'workflow_dispatch'
+        name: Notifica i risultati nuovi
+        id: push
+        continue-on-error: true
+        env:
+          PUSH: ${{ secrets.PUSH }}
+        run: python scripts/notifica.py
+      - name: Avviso notifiche da riattivare
+        if: steps.push.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="Notifiche da riattivare"
+          aperte=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$T\"" --json number -q '.[].number')
+          if [ -z "$aperte" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" -t "$T" -b "Google ha risposto che l'iscrizione alle notifiche del telefono non esiste più, quindi la notifica di questo aggiornamento non è arrivata.
+
+          Per riattivarle apri l'app Basket → 🔔 → Attiva notifiche, poi su GitHub tocca Create.
+          Questa segnalazione si chiude da sola quando il telefono è registrato di nuovo."
+          fi

@@ -1,0 +1,65 @@
+name: Iscrizione notifiche
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: dati
+  cancel-in-progress: false
+
+jobs:
+  iscrivi:
+    if: startsWith(github.event.issue.title, 'Iscrizione notifiche')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Registra il telefono
+        id: iscr
+        run: python scripts/iscrivi.py
+      - name: Salva
+        if: steps.iscr.outputs.ok == 'true'
+        run: |
+          git config user.name "aggiornamento-automatico"
+          git config user.email "actions@users.noreply.github.com"
+          for tentativo in 1 2 3; do
+            git add docs/iscrizioni.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "Notifiche: telefono registrato"
+            if git pull --rebase -q && git push -q; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main
+            python scripts/iscrivi.py
+            sleep $((tentativo * 5))
+          done
+          exit 1
+      - name: Notifica di conferma
+        if: steps.iscr.outputs.ok == 'true'
+        env:
+          PUSH: ${{ secrets.PUSH }}
+        run: |
+          export CONFERMA=$(python -c "import json,os;print(json.loads(json.load(open(os.environ['GITHUB_EVENT_PATH']))['issue']['body'])['endpoint'])")
+          python scripts/notifica.py
+      - name: Chiudi l'avviso "Notifiche da riattivare"
+        if: steps.iscr.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --state open --search 'in:title "Notifiche da riattivare"' --json number -q '.[].number'); do
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "Telefono registrato di nuovo: notifiche riattivate ✅"
+          done
+      - name: Chiudi la segnalazione
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ steps.iscr.outputs.messaggio }}
+        run: gh issue close ${{ github.event.issue.number }} -R ${{ github.repository }} -c "${MSG:-Registrazione non riuscita}"

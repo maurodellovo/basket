@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Basket</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icona-192.png">
+<meta name="theme-color" content="#d9601a">
+<style>
+:root{--bg:#f8f4f0;--card:#fff;--ink:#22180f;--mut:#76685c;--line:#eadfd4;--acc:#d9601a;--acc2:#8a3a0c;--me:#ffeedd;--ok:#1b8a4b;--ko:#c62828;--x:#9a8fb3}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1410;--card:#261d16;--ink:#f6ece3;--mut:#b5a597;--line:#3b2d22;--me:#4a3018}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;padding:18px 16px 0}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 12px;opacity:.9;font-size:13px}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;font-weight:600;border-bottom:4px solid transparent;opacity:.8}
+nav a[aria-current=page]{border-color:#fff;opacity:1}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:17px}
+.muted{color:var(--mut);font-size:13px}
+.next{border-left:5px solid var(--acc2)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 3px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.t,th.t{text-align:left;padding-left:6px}
+td.pt{font-weight:800;font-size:16px}
+tr.me td{background:var(--me);font-weight:700}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.match:first-of-type{border-top:0}
+.match .c{text-align:right}.match .o{text-align:left}
+.match .r{font-weight:800;font-size:18px;min-width:56px;text-align:center}
+.match .r.da{font-size:13px;font-weight:600;color:var(--mut)}
+.match.me{background:var(--me);margin:0 -14px;padding:10px 14px}
+.match .info{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mut);margin-top:-4px}
+.esito{display:inline-block;min-width:22px;padding:2px 6px;border-radius:6px;color:#fff;font-weight:800;font-size:12px}
+.esito.V{background:var(--ok)}.esito.N{background:var(--x)}.esito.P{background:var(--ko)}
+.gr{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);margin:4px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:7px 13px;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.gsel{display:flex;align-items:center;gap:6px;margin-bottom:10px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-behavior:smooth}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:inherit;font-weight:700;font-size:15px;min-width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.chip small{font-size:10px;margin-left:1px;opacity:.7}
+.chip.fatta{color:var(--mut)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.frec{font:inherit;font-size:26px;line-height:1;width:36px;height:42px;border:0;border-radius:10px;background:var(--card);color:var(--acc);cursor:pointer}
+.frec:disabled{opacity:.3}
+header{position:relative}
+.campana{position:absolute;right:14px;top:14px;font-size:22px;text-decoration:none;background:rgba(255,255,255,.18);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.passi{margin:8px 0 0;padding-left:20px;line-height:1.5}
+.passi li{margin-bottom:6px}
+textarea.codice{width:100%;height:90px;font:12px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:inherit;margin:8px 0}
+.btn.pieno{background:var(--acc);color:#fff;border-color:var(--acc)}
+.avviso{color:var(--ko);font-weight:600}
+footer{text-align:center;font-size:12px;color:var(--mut);padding:10px 0 30px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <a href="#notifiche" class="campana" aria-label="Notifiche">🔔</a>
+  <h1>🏀 Basket Finale Emilia</h1>
+  <p id="sotto" style="margin-bottom:2px">Under 13 · CSI Modena</p>
+  <p id="stato" style="margin:0 0 12px;font-size:12px;opacity:.85"></p>
+  <nav>
+    <a href="#reno">Finale Emilia</a>
+    <a href="#partite">Partite</a>
+    <a href="#classifica">Classifica</a>
+  </nav>
+</header>
+<main>
+  <section id="reno"></section>
+  <section id="partite" hidden></section>
+  <section id="classifica" hidden></section>
+  <section id="notifiche" hidden></section>
+</main>
+<footer id="piede"></footer>
+<script>
+const ME='Finale Emilia';
+let D=null,soloReno=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nome=s=>String(s??'');
+const oggi=new Date().toISOString().slice(0,10);
+const gior=p=>`${p.g}ª giornata${p.fase?' · '+p.fase.toLowerCase():''}`;
+const giocata=p=>p.pc!=null&&p.po!=null;
+const dataIt=(d,o)=>d?new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})+(o?' ore '+o:''):'data da definire';
+function esito(p){if(!giocata(p))return '';const mio=p.casa===ME?p.pc:p.po,loro=p.casa===ME?p.po:p.pc;return mio>loro?'V':mio<loro?'P':'N'}
+function riga(p){
+  const me=p.casa===ME||p.ospite===ME;
+  return `<div class="match${me?' me':''}"><div class="c">${esc(nome(p.casa))}</div>
+    <div class="r ${giocata(p)?'':'da'}">${giocata(p)?p.pc+' – '+p.po:(p.data&&p.data<oggi?'senza<br>risultato':'vs')}</div>
+    <div class="o">${esc(nome(p.ospite))}</div>
+    <div class="info">${esc(dataIt(p.data,p.ora))}${p.campo?' · '+esc(nome(p.campo)):''}</div></div>`;
+}
+function tabClassifica(){
+  return `<table><thead><tr><th>#</th><th class="t">Squadra</th><th>Pt</th><th>G</th><th>V</th><th>P</th><th>Punti</th><th>Diff</th></tr></thead><tbody>
+  ${D.classifica.map((r,i)=>`<tr class="${r.squadra===ME?'me':''}"><td>${i+1}</td><td class="t">${esc(r.squadra)}${r.fc?' <span class="muted">(f.c.)</span>':''}</td><td class="pt">${r.pt}</td><td>${r.g}</td><td>${r.v}</td><td>${r.p}</td><td>${r.pf}:${r.ps}</td><td>${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}
+  </tbody></table><p class="muted">Punti = fatti:subiti · f.c. = fuori classifica · 2 punti a vittoria</p>`;
+}
+function renderReno(){
+  const mie=D.partite.filter(p=>p.casa===ME||p.ospite===ME);
+  const fatte=mie.filter(giocata).sort((a,b)=>a.data.localeCompare(b.data)),senza=mie.filter(p=>!giocata(p)&&p.data<oggi),prossime=mie.filter(p=>!giocata(p)&&!(p.data<oggi)).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'));
+  const pos=D.classifica.findIndex(r=>r.squadra===ME),r=D.classifica[pos];
+  $('#reno').innerHTML=
+    (prossime[0]?`<div class="card next"><h2>Prossima partita · ${gior(prossime[0])}</h2>${riga(prossime[0])}</div>`:'')+
+    (r?`<div class="card"><h2>${pos+1}° posto · ${r.pt} punti</h2><p class="muted">${r.g} giocate · ${r.v} vinte · ${r.p} perse · punti ${r.pf}:${r.ps}</p></div>`:'')+
+    `<div class="card"><h2>Risultati</h2>${fatte.slice().reverse().map(p=>`<div class="gr"><span class="esito ${esito(p)}">${esito(p)}</span> ${gior(p)}</div>${riga(p)}`).join('')||'<p class="muted">Nessun risultato ancora.</p>'}</div>`+
+    (senza.length?`<div class="card"><h2>Giocate, senza risultato sul portale</h2>${senza.map(p=>`<div class="gr">${gior(p)}</div>${riga(p)}`).join('')}</div>`:'')+
+    (prossime.length>1?`<div class="card"><h2>Prossime</h2>${prossime.slice(1).map(p=>`<div class="gr">${gior(p)}</div>${riga(p)}`).join('')}</div>`:'');
+}
+let gSel=null;
+function renderPartite(){
+  const num=p=>p.n??p.g;
+  const tutteG=[...new Set(D.partite.map(num))].sort((a,b)=>a-b);
+  if(gSel==null){const pr=D.partite.filter(p=>!giocata(p)&&p.data>=oggi).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora))[0];gSel=pr?num(pr):tutteG[tutteG.length-1]}
+  const filtro=`<div class="bar"><button class="btn" id="tutte" aria-pressed="${!soloReno}">Per giornata</button><button class="btn" id="mie" aria-pressed="${soloReno}">Solo Finale Emilia</button></div>`;
+  let corpo;
+  if(soloReno){
+    const L=D.partite.filter(p=>p.casa===ME||p.ospite===ME).sort((a,b)=>num(a)-num(b));
+    corpo=L.map(p=>`<div class="card"><div class="gr">${gior(p)}</div>${riga(p)}</div>`).join('');
+  }else{
+    const P=D.partite.filter(p=>num(p)===gSel),k=tutteG.indexOf(gSel);
+    corpo=`<div class="gsel"><button class="frec" id="gprev" ${k<=0?'disabled':''} aria-label="Giornata precedente">‹</button>
+      <div class="chips" id="chips">${tutteG.map(n=>{const q=D.partite.filter(p=>num(p)===n);const fatta=q.every(p=>giocata(p)||p.data<oggi);
+        return `<button class="chip${n===gSel?' on':''}${fatta?' fatta':''}" data-g="${n}">${q[0].g}<small>${q[0].fase[0]}</small></button>`}).join('')}</div>
+      <button class="frec" id="gnext" ${k>=tutteG.length-1?'disabled':''} aria-label="Giornata successiva">›</button></div>
+      <div class="card"><h2>${gior(P[0])}</h2>${P.map(riga).join('')}</div>
+      <p class="muted" style="text-align:center">A = andata · R = ritorno · in grigio le giornate già passate</p>`;
+  }
+  $('#partite').innerHTML=filtro+corpo;
+  $('#tutte').onclick=()=>{soloReno=false;renderPartite()};$('#mie').onclick=()=>{soloReno=true;renderPartite()};
+  if(!soloReno){
+    const vai=n=>{gSel=n;renderPartite()};
+    document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>vai(+b.dataset.g));
+    const k=tutteG.indexOf(gSel);
+    $('#gprev').onclick=()=>k>0&&vai(tutteG[k-1]);$('#gnext').onclick=()=>k<tutteG.length-1&&vai(tutteG[k+1]);
+    const on=document.querySelector('.chip.on'),c=$('#chips');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.clientWidth/2;
+  }
+}
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const da64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const SEGRETI='https://github.com/maurodellovo/basket/settings/secrets/actions';
+let swReg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+const NUOVA_ISCR='https://github.com/maurodellovo/basket/issues/new';
+const ugualiChiavi=(a,b)=>{if(!a||!b)return false;a=new Uint8Array(a);if(a.length!==b.length)return false;return a.every((x,i)=>x===b[i])};
+async function statoNotifiche(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!window.isSecureContext)return {ok:false};
+  const reg=swReg||await navigator.serviceWorker.ready;
+  const [sub,vapid,iscr]=await Promise.all([reg.pushManager.getSubscription(),
+    fetch('vapid.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('iscrizioni.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])]);
+  const pub=vapid&&vapid.pub?da64u(vapid.pub):null;
+  const buona=sub&&pub&&ugualiChiavi(sub.options.applicationServerKey,pub);
+  const registrata=buona&&(iscr.some(x=>x.endpoint===sub.endpoint)||vapid.principale===sub.endpoint);
+  return {ok:true,reg,sub,pub,buona,registrata,perm:Notification.permission};
+}
+function apriRegistrazione(sub){
+  const j=sub.toJSON(),corpo=JSON.stringify({endpoint:j.endpoint,keys:j.keys});
+  const disp=/Android/i.test(navigator.userAgent)?'Android':'altro dispositivo';
+  location.href=`${NUOVA_ISCR}?title=${encodeURIComponent('Iscrizione notifiche · '+disp)}&body=${encodeURIComponent(corpo)}`;
+}
+async function attivaNotifiche(){
+  const st=await statoNotifiche();
+  if(!st.ok){alert('Questo browser non supporta le notifiche: apri l\'app da Chrome.');return}
+  if(await Notification.requestPermission()!=='granted'){renderNotifiche('Permesso negato: abilita le notifiche per questo sito nelle impostazioni di Chrome.');return}
+  if(!st.pub){
+    // prima configurazione: la chiave nasce qui sul telefono e va salvata come segreto PUSH su GitHub
+    let k=null;try{k=JSON.parse(localStorage.getItem('basket_vapid')||'null')}catch(_){}
+    if(!k){
+      const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+      const jwk=await crypto.subtle.exportKey('jwk',kp.privateKey);
+      k={d:jwk.d,pub:b64u(await crypto.subtle.exportKey('raw',kp.publicKey))};
+      try{localStorage.setItem('basket_vapid',JSON.stringify(k))}catch(_){}
+    }
+    let sub=st.sub;
+    if(sub&&!ugualiChiavi(sub.options.applicationServerKey,da64u(k.pub))){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await st.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:da64u(k.pub)});
+    renderNotifiche();return;
+  }
+  let sub=st.sub;
+  if(sub&&!st.buona){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await st.reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:st.pub});
+  if(st.buona&&st.registrata&&st.perm==='granted'){renderNotifiche();return}
+  apriRegistrazione(sub);
+}
+async function renderNotifiche(errore){
+  const el=$('#notifiche');
+  el.innerHTML='<div class="card"><h2>🔔 Notifiche</h2><p class="muted">Controllo…</p></div>';
+  const st=await statoNotifiche();
+  if(st.ok&&st.buona&&st.registrata&&st.perm==='granted'){try{localStorage.setItem('notifiche_attive_qui','1')}catch(e){}document.getElementById('avvisoNotif')?.remove()}
+  if(!st.ok){el.innerHTML='<div class="card"><h2>🔔 Notifiche</h2><p>Questo browser non supporta le notifiche. Apri l\'app da Chrome e aggiungila alla schermata Home.</p></div>';return}
+  let kLoc=null;try{kLoc=JSON.parse(localStorage.getItem('basket_vapid')||'null')}catch(_){}
+  if(!st.pub&&kLoc&&st.sub&&st.perm==='granted'){
+    const codice=JSON.stringify({sub:st.sub.toJSON(),d:kLoc.d,pub:kLoc.pub});
+    el.innerHTML=`<div class="card"><h2>🔔 Prima configurazione</h2>
+      <p>Questo telefono è iscritto. Ora salva il codice su GitHub (una volta sola):</p>
+      <ol class="passi"><li>Premi <b>Copia codice</b>.</li>
+        <li>Premi <b>Apri GitHub</b> → <b>New repository secret</b>.</li>
+        <li>In <b>Name</b> scrivi <b>PUSH</b>, in <b>Secret</b> incolla il codice e premi <b>Add secret</b>.</li></ol>
+      <textarea class="codice" readonly id="codice">${esc(codice)}</textarea>
+      <div class="bar"><button class="btn pieno" id="copia">Copia codice</button><a class="btn" href="${SEGRETI}" target="_blank" rel="noopener" style="text-decoration:none">Apri GitHub</a></div>
+      <p class="muted">Il codice contiene la chiave delle notifiche: non condividerlo. Al prossimo aggiornamento l'app la riconosce e le notifiche partono.</p></div>`;
+    $('#copia').onclick=async()=>{try{await navigator.clipboard.writeText(codice)}catch(_){const t=$('#codice');t.select();document.execCommand('copy')}$('#copia').textContent='Copiato ✓'};
+    return;
+  }
+  if(st.pub&&kLoc&&st.sub&&ugualiChiavi(st.sub.options.applicationServerKey,da64u(kLoc.pub))&&st.sub.endpoint===((await fetch('vapid.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}))).principale)){try{localStorage.removeItem('basket_vapid')}catch(_){}}
+  const attive=st.buona&&st.registrata&&st.perm==='granted';
+  const daRegistrare=st.buona&&!st.registrata&&st.perm==='granted';
+  el.innerHTML=`<div class="card"><h2>🔔 Notifiche dei risultati</h2>
+    <p class="muted">Quando escono risultati nuovi, a ogni aggiornamento arriva una notifica con tutte le partite aggiornate.</p>
+    ${errore?`<p class="avviso">${esc(errore)}</p>`:''}
+    ${attive?`<p><b>✅ Notifiche attive su questo telefono.</b></p>`
+     :daRegistrare?`<p><b>Quasi fatto:</b> tocca il pulsante, poi su GitHub tocca <b>Create</b> (o <b>Crea</b>). Dopo circa un minuto arriva una notifica di conferma.</p>
+        <div class="bar"><button class="btn pieno" id="registra">Registra su GitHub</button><button class="btn" id="ricontrolla">Ricontrolla</button></div>`
+     :`<p>Tocca il pulsante, consenti le notifiche e poi su GitHub tocca <b>Create</b> (o <b>Crea</b>).</p>
+        <div class="bar"><button class="btn pieno" id="attiva">Attiva notifiche</button></div>`}
+    <p class="muted">Se cancelli i dati di Chrome o reinstalli l'app, torna qui e ripeti: bastano due tocchi. Funziona solo dal tuo account GitHub.</p>
+  </div>`;
+  const err=e=>renderNotifiche('Errore: '+e.message);
+  $('#attiva')&&($('#attiva').onclick=()=>attivaNotifiche().catch(err));
+  $('#registra')&&($('#registra').onclick=()=>apriRegistrazione(st.sub));
+  $('#ricontrolla')&&($('#ricontrolla').onclick=()=>renderNotifiche());
+}
+
+// all'apertura: se su questo telefono le notifiche erano attive e ora non lo sono più, avvisa
+async function controllaNotifiche(){
+  try{
+    if(!localStorage.getItem('notifiche_attive_qui')||location.hash==='#notifiche')return;
+    const st=await statoNotifiche();
+    if(!st.ok||(st.buona&&st.registrata&&st.perm==='granted')){document.getElementById('avvisoNotif')?.remove();return}
+    if(document.getElementById('avvisoNotif'))return;
+    document.querySelector('main').insertAdjacentHTML('afterbegin',`<div class="card" id="avvisoNotif" style="border:2px solid #c62828">
+      <h2>🔔 Notifiche non più attive</h2><p>Su questo telefono le notifiche si sono disattivate (per esempio dopo una pulizia di Chrome): non ti arriveranno avvisi finché non le riattivi.</p>
+      <div class="bar"><button class="btn p" id="riattiva">Riattiva</button></div></div>`);
+    document.getElementById('riattiva').onclick=()=>{document.getElementById('avvisoNotif')?.remove();location.hash='#notifiche'};
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)controllaNotifiche()});
+const viste={notifiche:()=>renderNotifiche(),reno:renderReno,partite:renderPartite,classifica:()=>{$('#classifica').innerHTML=`<div class="card"><h2>Classifica</h2>${tabClassifica()}</div>`}};
+function route(){
+  const v=viste[location.hash.slice(1)]?location.hash.slice(1):'reno';
+  for(const k in viste)$('#'+k).hidden=k!==v;
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  viste[v]();
+}
+const fdt=v=>{if(!v)return'';const[d,t]=v.split('T');const[y,m,g]=d.split('-');return `${g}/${m}/${y} ${t}`};
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  D=j;$('#sotto').textContent=`${D.girone} · ${D.comitato}`;
+  const breve=v=>fdt(v).replace(/\/\d{4}/,'');
+  $('#stato').textContent=`🔄 Dati del ${breve(D.aggiornato)} · ultimo controllo ${breve(D.controllato)}`;
+  $('#piede').innerHTML=`Dati dal portale <a href="${esc(D.fonte)}">CSI Live</a> · ufficiosi fino all'omologazione`;
+  addEventListener('hashchange',route);route();controllaNotifiche();
+}).catch(()=>{$('#reno').innerHTML='<div class="card"><p>Dati non ancora disponibili.</p></div>'});
+</script>
+</body>
+</html>
