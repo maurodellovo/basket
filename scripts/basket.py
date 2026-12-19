@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 QUI = os.path.dirname(__file__)
 PAGINA = os.path.join(QUI, "..", "dati", "girone.html")
 USCITA = os.path.join(QUI, "..", "docs", "data.json")
+PROVVISORI = os.path.join(QUI, "..", "dati", "provvisori.json")  # risultati dati a mano, finché il portale non li pubblica
 FONTE = "https://live.centrosportivoitaliano.it/26/Pallacanestro/Emilia-Romagna/Modena/C36577/G288716-b-della-bassa/"
 ME = "Finale Emilia"
 
@@ -103,8 +104,28 @@ def main():
     for p in partite:
         p["campo"] = campi.get(p["casa"], "")
 
+    # risultati provvisori: valgono solo se il portale non ha ancora il punteggio
+    provv = json.load(open(PROVVISORI, encoding="utf-8")) if os.path.exists(PROVVISORI) else []
+    per_classifica = {r["squadra"]: r for r in classifica}
+    usati = 0
+    for x in provv:
+        for p in partite:
+            if (p["fase"], p["g"], p["casa"], p["ospite"]) == (x["fase"], x["g"], x["casa"], x["ospite"]) and p["pc"] is None:
+                p["pc"], p["po"], p["provv"] = x["pc"], x["po"], True
+                usati += 1
+                for sq, fatti, subiti in ((p["casa"], x["pc"], x["po"]), (p["ospite"], x["po"], x["pc"])):
+                    r = per_classifica.get(sq)
+                    if not r:
+                        continue
+                    r["g"] += 1; r["pf"] += fatti; r["ps"] += subiti; r["diff"] = r["pf"] - r["ps"]
+                    if fatti > subiti: r["v"] += 1; r["pt"] += 2
+                    else: r["p"] += 1
+    if usati:
+        classifica.sort(key=lambda r: (-r["pt"], -r["diff"], -r["pf"]))
+    print(f"Risultati provvisori usati: {usati}")
+
     dati = {"girone": "Under 13 · girone B della Bassa", "comitato": "CSI Modena", "fonte": FONTE,
-            "partite": partite, "classifica": classifica}
+            "partite": partite, "classifica": classifica, "provvisori": usati}
     sostanza = lambda d: json.dumps({k: d.get(k) for k in ("partite", "classifica")}, sort_keys=True)
     cambiato = sostanza(dati) != sostanza(vecchio)
     dati["aggiornato"] = adesso if cambiato or not vecchio.get("aggiornato") else vecchio["aggiornato"]
@@ -115,7 +136,7 @@ def main():
     # risultati nuovi rispetto al file precedente
     chiave = lambda p: (p["fase"], p["g"], p["casa"], p["ospite"])
     prima = {chiave(p): (p.get("pc"), p.get("po")) for p in vecchio.get("partite", [])}
-    novita = [p for p in partite if p["pc"] is not None and vecchio and prima.get(chiave(p)) != (p["pc"], p["po"])]
+    novita = [p for p in partite if p["pc"] is not None and not p.get("provv") and vecchio and prima.get(chiave(p)) != (p["pc"], p["po"])]
     f = os.environ.get("NOVITA")
     if f:
         json.dump(novita, open(f, "w", encoding="utf-8"), ensure_ascii=False)

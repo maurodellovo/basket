@@ -96,14 +96,14 @@ function esito(p){if(!giocata(p))return '';const mio=p.casa===ME?p.pc:p.po,loro=
 function riga(p){
   const me=p.casa===ME||p.ospite===ME;
   return `<div class="match${me?' me':''}"><div class="c">${esc(nome(p.casa))}</div>
-    <div class="r ${giocata(p)?'':'da'}">${giocata(p)?p.pc+' – '+p.po:(p.data&&p.data<oggi?'senza<br>risultato':'vs')}</div>
+    <div class="r ${giocata(p)?'':'da'}">${giocata(p)?p.pc+' – '+p.po+(p.provv?'<br><small class="muted" style="font-weight:600">provvisorio</small>':''):(p.data&&p.data<oggi?'senza<br>risultato':'vs')}</div>
     <div class="o">${esc(nome(p.ospite))}</div>
     <div class="info">${esc(dataIt(p.data,p.ora))}${p.campo?' · '+esc(nome(p.campo)):''}</div></div>`;
 }
 function tabClassifica(){
   return `<table><thead><tr><th>#</th><th class="t">Squadra</th><th>Pt</th><th>G</th><th>V</th><th>P</th><th>Punti</th><th>Diff</th></tr></thead><tbody>
   ${D.classifica.map((r,i)=>`<tr class="${r.squadra===ME?'me':''}"><td>${i+1}</td><td class="t">${esc(r.squadra)}${r.fc?' <span class="muted">(f.c.)</span>':''}</td><td class="pt">${r.pt}</td><td>${r.g}</td><td>${r.v}</td><td>${r.p}</td><td>${r.pf}:${r.ps}</td><td>${r.diff>0?'+':''}${r.diff}</td></tr>`).join('')}
-  </tbody></table><p class="muted">Punti = fatti:subiti · f.c. = fuori classifica · 2 punti a vittoria</p>`;
+  </tbody></table><p class="muted">Punti = fatti:subiti · f.c. = fuori classifica · 2 punti a vittoria${D.provvisori?` · comprende ${D.provvisori===1?'1 risultato provvisorio':D.provvisori+' risultati provvisori'}, in attesa dei referti`:''}</p>`;
 }
 function renderReno(){
   const mie=D.partite.filter(p=>p.casa===ME||p.ospite===ME);

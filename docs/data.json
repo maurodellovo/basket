@@ -47,9 +47,10 @@
    "ora": "17:00",
    "casa": "Finale Emilia",
    "ospite": "Campogalliano",
-   "pc": null,
-   "po": null,
-   "campo": "Pala Luca Toni Viale Della Rinascita, Finale Emilia"
+   "pc": 37,
+   "po": 50,
+   "campo": "Pala Luca Toni Viale Della Rinascita, Finale Emilia",
+   "provv": true
   },
   {
    "fase": "Andata",
@@ -71,9 +72,10 @@
    "ora": "15:00",
    "casa": "Soliera",
    "ospite": "Finale Emilia",
-   "pc": null,
-   "po": null,
-   "campo": "Palestra Cento Passi Via Caduti di Nassiriya, Soliera"
+   "pc": 37,
+   "po": 50,
+   "campo": "Palestra Cento Passi Via Caduti di Nassiriya, Soliera",
+   "provv": true
   },
   {
    "fase": "Andata",
@@ -95,9 +97,10 @@
    "ora": "15:30",
    "casa": "Finale Emilia",
    "ospite": "Medolla",
-   "pc": null,
-   "po": null,
-   "campo": "Pala Luca Toni Viale Della Rinascita, Finale Emilia"
+   "pc": 20,
+   "po": 0,
+   "campo": "Pala Luca Toni Viale Della Rinascita, Finale Emilia",
+   "provv": true
   },
   {
    "fase": "Andata",
@@ -259,48 +262,49 @@
   {
    "squadra": "Campogalliano",
    "fc": false,
-   "pt": 4,
-   "g": 3,
-   "v": 2,
+   "pt": 6,
+   "g": 4,
+   "v": 3,
    "p": 1,
-   "pf": 79,
-   "ps": 58,
-   "diff": 21
+   "pf": 129,
+   "ps": 95,
+   "diff": 34
   },
   {
    "squadra": "Finale Emilia",
    "fc": false,
-   "pt": 0,
-   "g": 1,
-   "v": 0,
-   "p": 1,
-   "pf": 37,
-   "ps": 55,
-   "diff": -18
-  },
-  {
-   "squadra": "Medolla",
-   "fc": true,
-   "pt": 0,
-   "g": 2,
-   "v": 0,
+   "pt": 4,
+   "g": 4,
+   "v": 2,
    "p": 2,
-   "pf": 0,
-   "ps": 40,
-   "diff": -40
+   "pf": 144,
+   "ps": 142,
+   "diff": 2
   },
   {
    "squadra": "Soliera",
    "fc": true,
    "pt": 0,
-   "g": 2,
+   "g": 3,
    "v": 0,
-   "p": 2,
+   "p": 3,
+   "pf": 37,
+   "ps": 90,
+   "diff": -53
+  },
+  {
+   "squadra": "Medolla",
+   "fc": true,
+   "pt": 0,
+   "g": 3,
+   "v": 0,
+   "p": 3,
    "pf": 0,
-   "ps": 40,
-   "diff": -40
+   "ps": 60,
+   "diff": -60
   }
  ],
- "aggiornato": "2026-12-19T19:00",
- "controllato": "2026-12-19T19:01"
+ "provvisori": 3,
+ "aggiornato": "2026-12-19T19:17",
+ "controllato": "2026-12-19T19:17"
 }
