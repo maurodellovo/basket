@@ -261,26 +261,26 @@
    "diff": 77
   },
   {
+   "squadra": "Finale Emilia",
+   "fc": false,
+   "pt": 8,
+   "g": 6,
+   "v": 4,
+   "p": 2,
+   "pf": 258,
+   "ps": 252,
+   "diff": 6
+  },
+  {
    "squadra": "Campogalliano",
    "fc": false,
    "pt": 6,
-   "g": 5,
+   "g": 6,
    "v": 3,
-   "p": 2,
-   "pf": 184,
-   "ps": 152,
-   "diff": 32
-  },
-  {
-   "squadra": "Finale Emilia",
-   "fc": false,
-   "pt": 6,
-   "g": 5,
-   "v": 3,
-   "p": 2,
-   "pf": 201,
-   "ps": 197,
-   "diff": 4
+   "p": 3,
+   "pf": 239,
+   "ps": 209,
+   "diff": 30
   },
   {
    "squadra": "Soliera",
@@ -306,6 +306,6 @@
   }
  ],
  "provvisori": 4,
- "aggiornato": "2026-12-19T19:19",
- "controllato": "2026-12-21T12:00"
+ "aggiornato": "2026-12-21T16:00",
+ "controllato": "2026-12-21T16:00"
 }
