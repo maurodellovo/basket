@@ -1488,7 +1488,7 @@ title="I dati pubblicati all’interno del sito sono da intendersi protetti da c
 </div>
 <div class="modal-footer border-0 justify-content-between">
 <a href="#" class="btn btn-outline-light btn-lg border-transparent link-s-to-p font-rubik fs-px-13 text-uppercase" data-bs-target="#modal-iscrizione" data-bs-toggle="modal">Clicca qui per iscriverti</a>
-<button type="button" class="btn btn-lg btn-success font-rubik fs-px-13 text-uppercase icon-link icon-link-hover" onclick="caricamentoshow();accedi();">Accedi<i class="bi fal fa-arrow-right"></i></button>
+<button type="button" class="btn btn-lg btn-success font-rubik fs-px-13 text-uppercase icon-link icon-link-hover" onclick="if($('#codicefiscale').val().trim().length==16 && $('#password').val().trim().length>=3){caricamentoshow();}accedi();">Accedi<i class="bi fal fa-arrow-right"></i></button>
 </div>
 </div>
 </div>
@@ -1505,7 +1505,7 @@ title="I dati pubblicati all’interno del sito sono da intendersi protetti da c
 </div>
 </div>
 <div class="modal-body py-2">
-<p>Se non sei gi&agrave; registrato crea il tuo account MyCSI<br><a href='https://www.mycsi.it' target='_blank'>https://www.mycsi.it</a></p>
+<p>Se non sei gi&agrave; registrato <a href='https://www.mycsi.it' target='_blank' rel='noopener'>crea il tuo account MyCSI</a> su www.mycsi.it</p>
 </div>
 <div class="modal-footer border-0 justify-content-between">
 <a href="#" class="btn btn-outline-light btn-lg border-transparent link-s-to-p font-rubik fs-px-13 text-uppercase" data-bs-target="#modal-accesso" data-bs-toggle="modal"><b>Torna ad Accesso</b></a>
